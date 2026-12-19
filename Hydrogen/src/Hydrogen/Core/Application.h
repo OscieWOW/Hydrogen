@@ -33,6 +33,7 @@ namespace Hydrogen {
 
 			virtual bool initRenderEngine();
 			virtual bool createWindow();
+			virtual bool loadLayers();
 
 			bool onAppUpdate(AppUpdate& e);
 			bool onAppRender(AppRender& e);

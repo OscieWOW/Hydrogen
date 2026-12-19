@@ -16,13 +16,15 @@ namespace Hydrogen {
 			#version 330 core
 			layout(location = 0) in vec3 aPos;
 			
-			uniform mat4 trans;
+			uniform mat4 projection;
+			uniform mat4 view;
+			uniform mat4 model;
 
 			out vec4 pos;
 
 			void main() {
 				pos = vec4(aPos,1.0f);
-				gl_Position = trans*vec4(aPos, 1.0);
+				gl_Position = projection * view * model * vec4(aPos, 1.0);
 			}
 		)");
 		shader->addShaderCode(RenderAPI::ShaderType::FRAGMENT, R"(
@@ -44,9 +46,11 @@ namespace Hydrogen {
 		RenderAPI::WindowData windowData = RenderAPI::WindowData(specs.appName, 800, 600);
 		m_window = m_renderEngine->createWindow(std::move(windowData), BIND_EVENT_FUNCTION(onEvent));
 		int cameraIndex = m_resourceManager.entityStack->addEntity(createRef<ResourceManager::Entity::Entity>("Camera"));
+		m_resourceManager.entityStack->getEntity(cameraIndex)->pos.z = 1.0f;
 		m_contexts.push_back(createRef<RenderAPI::Context>(0, 0, m_window->m_data.width, m_window->m_data.height, m_window,cameraIndex));
 		return true;
 	}
+	bool Application::loadLayers() { return true; }
 
 
 
@@ -59,8 +63,14 @@ namespace Hydrogen {
 		};
 		std::vector<unsigned int> indices = {0, 1, 3, 3, 1, 2};
 
-		Ref<RenderAPI::Mesh> mesh = createRef<RenderAPI::Mesh>(vertices, indices, "texture");
-		m_renderEngine->addDrawMesh(mesh);
+		RenderAPI::Mesh mesh = RenderAPI::Mesh(vertices, indices, "texture");
+		
+		m_resourceManager.meshStack.push_back(mesh);
+
+		Ref<ResourceManager::Entity::Entity> entity = createRef<ResourceManager::Entity::Entity>("Plane");
+		entity->meshID = m_resourceManager.meshStack.size()-1;
+
+		m_renderEngine->addDrawMesh(entity, m_resourceManager);
 
 		auto frameStart = std::chrono::high_resolution_clock::now();
 		auto frameTime = std::chrono::high_resolution_clock::now()-frameStart;
@@ -68,11 +78,15 @@ namespace Hydrogen {
 			frameTime = std::chrono::high_resolution_clock::now() - frameStart;
 			frameStart = std::chrono::high_resolution_clock::now();
 
+			AppUpdate e = AppUpdate(frameTime);
+			onEvent(e);
+
 			m_window->onUpdate();
 			
 			m_renderEngine->onUpdate(frameTime);
 			for(auto context:m_contexts) {
-				m_renderEngine->onRender(context, m_resourceManager);
+				m_renderEngine->setContext(context, m_resourceManager);
+				m_renderEngine->onRender(m_resourceManager);
 				context->window->onDrawUpdate();
 			}
 		}
@@ -95,7 +109,7 @@ namespace Hydrogen {
 	}
 
 	bool Application::onAppUpdate(AppUpdate& e) {
-		H_CORE_MESSAGE(e.traceEvent());
+		m_layerStack.onUpdate(e.deltaTime);
 		return true;
 	}
 	bool Application::onAppRender(AppRender& e) {

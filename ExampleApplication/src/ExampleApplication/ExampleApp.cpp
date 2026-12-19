@@ -5,9 +5,11 @@
 
 class ExampleApp:public Hydrogen::Application {
 	public:
-		ExampleApp(Hydrogen::appSpecs appSpecs):Application(appSpecs) {
-			Hydrogen::Scope<ExampleLayer> exampleLayer = Hydrogen::createScope<ExampleLayer>(m_renderEngine, Hydrogen::LayerData(BIND_EVENT_FUNCTION(onEvent),"ExampleLayer"));
-			m_layerStack.pushLayer(std::move(exampleLayer));	
+		ExampleApp(Hydrogen::appSpecs appSpecs):Application(appSpecs) {}
+		bool loadLayers() override {
+			Hydrogen::Scope<ExampleLayer> exampleLayer = Hydrogen::createScope<ExampleLayer>(m_contexts[0]->cameraIndex, m_resourceManager, Hydrogen::LayerData(BIND_EVENT_FUNCTION(onEvent),"ExampleLayer"));
+			m_layerStack.pushLayer(std::move(exampleLayer));
+			return true;
 		}
 };
 

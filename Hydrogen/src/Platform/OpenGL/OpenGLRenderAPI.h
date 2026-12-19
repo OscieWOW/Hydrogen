@@ -9,6 +9,7 @@
 
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
+#include <glm/glm.hpp>
 
 namespace Hydrogen::OpenGLAPI {
 	class  OpenGLRenderer: public RenderAPI::Renderer {
@@ -28,5 +29,6 @@ namespace Hydrogen::OpenGLAPI {
 			unsigned int m_VAO, m_VBO, m_EBO; 
 			unsigned int m_pointCount = 3;
 			std::vector<std::tuple<GLuint, int>> m_VAOQueue;
+			std::vector<glm::mat4> m_modelMatrices;
 	};
 }

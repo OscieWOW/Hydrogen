@@ -25,6 +25,8 @@ namespace Hydrogen::OpenGLAPI {
 		glClear(GL_COLOR_BUFFER_BIT);
 	}
 	int OpenGLRenderer::bindGeometry(RenderAPI::Mesh& geometry) {
+		
+
 		H_CORE_TRACE("Binding geometry");
 
 		glGenVertexArrays(1, &m_VAO);
@@ -68,7 +70,7 @@ namespace Hydrogen::OpenGLAPI {
 		Hydrogen::Ref<ResourceManager::Entity::Entity> cameraEntity = resManager.entityStack->getEntity(context->cameraIndex);
 				
 		glm::vec3 up = glm::vec3(0.0f, 1.0f, 0.0f );
-		m_cameraMat = glm::lookAt(cameraEntity->pos, cameraEntity->lookAt,up);
+		m_cameraMat = glm::lookAt(cameraEntity->pos, cameraEntity->pos+cameraEntity->dir,up);
 	}
 	void OpenGLRenderer::checkError(std::string location) {
 		

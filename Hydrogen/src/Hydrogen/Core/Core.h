@@ -12,6 +12,7 @@
 #include <tuple>
 #include <variant>
 #include <format>
+#include <cmath>
 
 #define BIND_EVENT_FUNCTION(func) [this](auto&&... args) -> decltype(auto) { return this->func(std::forward<decltype(args)>(args)...); }
 

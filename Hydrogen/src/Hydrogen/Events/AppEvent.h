@@ -12,7 +12,7 @@ namespace Hydrogen {
 			std::string traceEvent() override { return "App update deltaTime:"+std::to_string(deltaTime.count()); }
 			static EventType staticGetType() { return EventType::AppUpdate; }
 
-		private:
+		public:
 			std::chrono::nanoseconds deltaTime;
 	};
 	class  AppRender:public Event {

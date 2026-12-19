@@ -2,25 +2,52 @@
 
 #include "../Core/Core.h"
 #include <glm/glm.hpp>
+#include <glm/gtc/quaternion.hpp>
 
 namespace Hydrogen::ResourceManager::Entity {
+	enum class TransformMode {
+		GLOBAL = 0,
+		RELATIVE = 1,
+	};
+
 	class Entity {
 		public:
-			Entity(const std::string& debugName = "Entity"):m_debugName(debugName) {}
-
-			glm::vec3 getPos() { return pos; }
-			glm::vec3 getRot() { return lookAt; }
+			Entity(const std::string& debugName = "Entity"):m_debugName(debugName) {}	
 
 			void translate(glm::vec3 dpos) {
 				pos += dpos;
-				lookAt += dpos;
 			}
-			void rotate(glm::vec2 theta) {
-				
+			void rotate(glm::vec3 theta, std::vector<TransformMode> rotationMode) {
+				//generate axis as specified by the rotation mode
+				glm::vec3 up;
+				glm::vec3 right;
+				glm::vec3 front;
+
+				//global rotations
+				if(rotationMode[0] == TransformMode::GLOBAL) { right = glm::vec3(1.0f, 0.0f, 0.0f); }
+				if(rotationMode[1] == TransformMode::GLOBAL) { up = glm::vec3(0.0f, 1.0f, 0.0f); }
+				if(rotationMode[2] == TransformMode::GLOBAL) { front = glm::vec3(0.0f, 0.0f, -1.0f); }
+
+				//relative rotations
+				if(rotationMode[0] == TransformMode::RELATIVE) { right = glm::cross(glm::vec3(0.0f, 1.0f, 0.0f), dir); }
+				if(rotationMode[1] == TransformMode::RELATIVE) { up = glm::cross(right, dir); }
+				if(rotationMode[2] == TransformMode::RELATIVE) { front = dir; }
+
+				//execute rotation
+				glm::quat qX = glm::angleAxis(theta.x, right);
+				glm::quat qY = glm::angleAxis(theta.y, up);
+				glm::quat qZ = glm::angleAxis(theta.z, front);
+
+				glm::quat combined = qZ * qY * qX;
+
+				dir = glm::normalize(combined * dir);
+				angle = theta;
 			}
 
 			glm::vec3 pos = glm::vec3(0.0f, 0.0f, 0.0f);
-			glm::vec3 lookAt = glm::vec3(0.0f, 0.0f, -1.0f) + pos;
+			glm::vec3 dir = glm::vec3(0.0f, 0.0f, -1.0f);
+			glm::vec3 angle = glm::vec3(0.0f, 0.0f, 0.0f);
+			int meshID = 0;
 		
 		protected:
 			std::string m_debugName;

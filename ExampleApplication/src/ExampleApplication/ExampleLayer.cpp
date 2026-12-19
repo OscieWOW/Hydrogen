@@ -1,13 +1,16 @@
 #include "ExampleLayer.h"
 
-ExampleLayer::ExampleLayer(Hydrogen::Handle<Hydrogen::RenderAPI::RenderEngine> renderEngine, const Hydrogen::LayerData layerData):Layer(layerData),m_renderEngine(renderEngine) {
+ExampleLayer::ExampleLayer(int cameraID, const Hydrogen::ResourceManager::ResourceManager& resManager, const Hydrogen::LayerData layerData):Layer(layerData) {
+	m_camera = resManager.entityStack->getEntity(cameraID);
 }
 void ExampleLayer::onEvent(Hydrogen::Event& e) {
 	Hydrogen::EventDispatcher dispatcher = Hydrogen::EventDispatcher(e);
 	dispatcher.dispatch<Hydrogen::KeyPressed>(BIND_EVENT_FUNCTION(onKeyPress));
+	dispatcher.dispatch<Hydrogen::KeyReleased>(BIND_EVENT_FUNCTION(onKeyReleased));
+
 }
 void ExampleLayer::onUpdate(std::chrono::nanoseconds deltaTime) {
-	m_layerLog.message("on update {}",std::to_string(deltaTime.count()));
+	m_camera->translate(velocity*(float)deltaTime.count()*(float)std::pow(10.0f, -9.0f));
 }
 void ExampleLayer::onAttach() {
 	m_layerLog.message("on attach");
@@ -18,26 +21,21 @@ void ExampleLayer::onDetach() {
 
 bool ExampleLayer::onKeyPress(Hydrogen::KeyPressed& e) {
 	if(e.getKeycode() == Hydrogen::Key::W) {
-		if(colourState1 == 0) {
-			m_renderEngine->setClearColour(Hydrogen::RenderAPI::Colour(255, 230, 0, 255));
-			colourState1 = 1;
-		} else {
-			m_renderEngine->setClearColour(Hydrogen::RenderAPI::Colour(246, 110, 0, 255));
-			colourState1 = 0;
-		}
+		velocity.z = -3.0f;
 	}
 	if(e.getKeycode() == Hydrogen::Key::S) {
-		if(colourState2 == 0) {
-			m_renderEngine->setClearColour(Hydrogen::RenderAPI::Colour(213, 105, 174, 255));
-			colourState2 = 1;
-		} else {
-			m_renderEngine->setClearColour(Hydrogen::RenderAPI::Colour(75, 255, 152, 255));
-			colourState2 = 0;
-		}
+		velocity.z = 3.0f;
 	}
 	if(e.getKeycode() == Hydrogen::Key::Escape) {
 		Hydrogen::WindowClose e = Hydrogen::WindowClose();
 		m_layerData.onEvent(e);
+	}
+	return true;
+}
+
+bool ExampleLayer::onKeyReleased(Hydrogen::KeyReleased& e) {
+	if(e.getKeycode() == Hydrogen::Key::W || e.getKeycode() == Hydrogen::Key::S) {
+		velocity.z = 0;
 	}
 	return true;
 }
