@@ -14,10 +14,26 @@ namespace Hydrogen::ResourceManager::Entity {
 		public:
 			Entity(const std::string& debugName = "Entity"):m_debugName(debugName) {}	
 
-			void translate(glm::vec3 dpos) {
-				pos += dpos;
+			void translate(glm::vec3 dpos, std::vector<TransformMode> moveMode = {TransformMode::GLOBAL, TransformMode::GLOBAL, TransformMode::GLOBAL}) {
+				glm::vec3 x;
+				glm::vec3 y;
+				glm::vec3 z;
+				
+				//global movement
+				if(moveMode[0] == TransformMode::GLOBAL) { x = glm::vec3(1.0f, 0.0f, 0.0f); }
+				if(moveMode[1] == TransformMode::GLOBAL) { y = glm::vec3(0.0f, 1.0f, 0.0f); }
+				if(moveMode[2] == TransformMode::GLOBAL) { z = glm::vec3(0.0f, 0.0f, 1.0f); }
+
+				//relative movement
+				if(moveMode[0] == TransformMode::RELATIVE) { x = glm::cross(dir, glm::vec3(0.0f, 1.0f, 0.0f)); }
+				if(moveMode[1] == TransformMode::RELATIVE) { y = glm::cross(x, dir); }
+				if(moveMode[2] == TransformMode::RELATIVE) { z = dir; }
+
+				pos += x*dpos.x;
+				pos += y*dpos.y;
+				pos += z*dpos.z;
 			}
-			void rotate(glm::vec3 theta, std::vector<TransformMode> rotationMode) {
+			void setRotation(glm::vec3 theta, std::vector<TransformMode> rotationMode = {TransformMode::GLOBAL, TransformMode::GLOBAL, TransformMode::GLOBAL}) {
 				//generate axis as specified by the rotation mode
 				glm::vec3 up;
 				glm::vec3 right;
@@ -42,6 +58,9 @@ namespace Hydrogen::ResourceManager::Entity {
 
 				dir = glm::normalize(combined * dir);
 				angle = theta;
+			}
+			void rotate(glm::vec3 theta, std::vector<TransformMode> rotationMode = {TransformMode::GLOBAL, TransformMode::GLOBAL, TransformMode::GLOBAL}) {
+				setRotation(theta+angle, rotationMode);
 			}
 
 			glm::vec3 pos = glm::vec3(0.0f, 0.0f, 0.0f);

@@ -16,5 +16,6 @@ class ExampleLayer:public Hydrogen::Layer {
 
 	private:
 		glm::vec3 velocity = {0.0f, 0.0f, 0.0f};
+		glm::vec3 rotationalVelocity = {0.0f, 0.0f, 0.0f};
 		Hydrogen::Ref<Hydrogen::ResourceManager::Entity::Entity> m_camera;
 };

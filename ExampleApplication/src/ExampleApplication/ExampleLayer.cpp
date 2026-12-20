@@ -10,7 +10,8 @@ void ExampleLayer::onEvent(Hydrogen::Event& e) {
 
 }
 void ExampleLayer::onUpdate(std::chrono::nanoseconds deltaTime) {
-	m_camera->translate(velocity*(float)deltaTime.count()*(float)std::pow(10.0f, -9.0f));
+	m_camera->translate(velocity*(float)deltaTime.count()*(float)std::pow(10.0f, -9.0f), {Hydrogen::ResourceManager::Entity::TransformMode::RELATIVE, Hydrogen::ResourceManager::Entity::TransformMode::GLOBAL, Hydrogen::ResourceManager::Entity::TransformMode::RELATIVE});
+	m_camera->setRotation(rotationalVelocity*(float)deltaTime.count()*(float)std::pow(10.0f, -9.0f));
 }
 void ExampleLayer::onAttach() {
 	m_layerLog.message("on attach");
@@ -20,22 +21,66 @@ void ExampleLayer::onDetach() {
 }
 
 bool ExampleLayer::onKeyPress(Hydrogen::KeyPressed& e) {
-	if(e.getKeycode() == Hydrogen::Key::W) {
-		velocity.z = -3.0f;
-	}
-	if(e.getKeycode() == Hydrogen::Key::S) {
-		velocity.z = 3.0f;
-	}
-	if(e.getKeycode() == Hydrogen::Key::Escape) {
-		Hydrogen::WindowClose e = Hydrogen::WindowClose();
-		m_layerData.onEvent(e);
+	switch(e.getKeycode()) {
+		case(Hydrogen::Key::W): {
+			velocity.z = 3.0f;
+			break;
+		}
+		case(Hydrogen::Key::S): {
+			velocity.z = -3.0f;
+			break;
+		}
+		case(Hydrogen::Key::A): {
+			velocity.x = -3.0f;
+			break;
+		}
+		case(Hydrogen::Key::D): {
+			velocity.x = 3.0f;
+			break;
+		}	
+		case(Hydrogen::Key::Escape): {
+			Hydrogen::WindowClose e = Hydrogen::WindowClose();
+			m_layerData.onEvent(e);
+			break;
+		}
+		case(Hydrogen::Key::Right): {
+			rotationalVelocity.y = -1.0f;
+			break;
+		}
+		case(Hydrogen::Key::Left): {
+			rotationalVelocity.y = 1.0f;
+			break;
+		}
 	}
 	return true;
 }
 
 bool ExampleLayer::onKeyReleased(Hydrogen::KeyReleased& e) {
-	if(e.getKeycode() == Hydrogen::Key::W || e.getKeycode() == Hydrogen::Key::S) {
-		velocity.z = 0;
+	switch(e.getKeycode()){
+		case(Hydrogen::Key::W): {
+			velocity.z = 0.0f;
+			break;
+		}
+		case(Hydrogen::Key::S): {
+			velocity.z = 0.0f;
+			break;
+		}
+		case(Hydrogen::Key::A): {
+			velocity.x = 0.0f;
+			break;
+		}
+		case(Hydrogen::Key::D): {
+			velocity.x = 0.0f;
+			break;
+		}
+		case(Hydrogen::Key::Right): {
+			rotationalVelocity.y = 0.0f;
+			break;
+		}
+		case(Hydrogen::Key::Left): {
+			rotationalVelocity.y = 0.0f;
+			break;
+		}
 	}
 	return true;
 }
